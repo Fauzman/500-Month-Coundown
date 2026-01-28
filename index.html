@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Until 500 Months</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & CORE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', cursive;
+            color: #fff;
+            
+            /* PIXEL ART BACKGROUND */
+            background: 
+                radial-gradient(white 1px, transparent 1px) 0 0 / 50px 50px,
+                radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px) 25px 25px / 100px 100px,
+                linear-gradient(to bottom, 
+                    #0f0c29 0%, 
+                    #0f0c29 40%, 
+                    #302b63 50%, 
+                    #24243e 60%,
+                    #6b1f58 70%,
+                    #ae2d68 80%,
+                    #f24b6e 90%,
+                    #ff8e53 100%
+                );
+        }
+
+        /* LAYOUT CONTAINER */
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            background: rgba(15, 12, 41, 0.6);
+            border: 4px solid #fff;
+            box-shadow: 
+                0 0 0 4px #0f0c29,
+                10px 10px 0px rgba(0,0,0,0.5);
+            position: relative;
+            max-width: 90vw; /* Ensure it fits on mobile screens */
+        }
+
+        .heart-icon {
+            color: #ff69b4;
+            display: inline-block;
+            margin: 0 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        h1 {
+            font-size: 1.2rem; /* Slightly smaller to fit */
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0px #6b1f58;
+            color: #e0c3fc;
+        }
+
+        /* COUNTDOWN GRID */
+        #countdown {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem; /* Reduced gap slightly to fit 5 items */
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(48, 43, 99, 0.8);
+            padding: 0.8rem;
+            min-width: 85px; /* Adjusted width */
+            border: 2px solid #8e9eab;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+        }
+
+        .number {
+            font-size: 1.4rem;
+            color: #8ec5fc;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0px #2c3e50;
+        }
+
+        .label {
+            font-size: 0.5rem;
+            color: #ff9a9e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .pixel-particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            width: 4px;
+            height: 4px;
+            bottom: -10px;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { bottom: -10px; opacity: 1; }
+            100% { bottom: 100vh; opacity: 0; }
+        }
+
+        /* RESPONSIVE TWEAKS */
+        @media (max-width: 600px) {
+            h1 { font-size: 0.8rem; }
+            .time-box { min-width: 60px; padding: 0.5rem; }
+            .number { font-size: 1rem; }
+            .label { font-size: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="container">
+        <h1>
+            <span class="heart-icon">♥</span> 
+            Time until<br>500 months 
+            <span class="heart-icon">♥</span>
+        </h1>
+        
+        <div id="countdown">
+            <div class="time-box">
+                <span id="months" class="number">00</span>
+                <span class="label">Months</span>
+            </div>
+            
+            <div class="time-box">
+                <span id="days" class="number">00</span>
+                <span class="label">Days</span>
+            </div>
+            <div class="time-box">
+                <span id="hours" class="number">00</span>
+                <span class="label">Hours</span>
+            </div>
+            <div class="time-box">
+                <span id="minutes" class="number">00</span>
+                <span class="label">Mins</span>
+            </div>
+            <div class="time-box">
+                <span id="seconds" class="number">00</span>
+                <span class="label">Secs</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const targetDate = new Date("June 27, 2065 00:00:00");
+
+        const timer = setInterval(function() {
+            const now = new Date();
+
+            // 1. Check if we reached the date
+            if (now >= targetDate) {
+                clearInterval(timer);
+                document.querySelector(".container").innerHTML = "<h1>♥ 500 Months Achieved ♥</h1>";
+                return;
+            }
+
+            // 2. Calculate Calendar Months Difference
+            // We get total years difference * 12 + month difference
+            let yearsDiff = targetDate.getFullYear() - now.getFullYear();
+            let monthsDiff = targetDate.getMonth() - now.getMonth();
+            let totalMonths = (yearsDiff * 12) + monthsDiff;
+
+            // Adjust: If the current day is after the target day (e.g. Now: Jan 28, Target: Feb 27),
+            // we haven't completed that full last month yet. Subtract 1 month.
+            if (now.getDate() > targetDate.getDate()) {
+                totalMonths--;
+            }
+            
+            // Adjust: If we have explicit time (hours/mins) that makes us "short" of the full month
+            // (Only strictly needed if you care about exact second precision crossing months, usually Day check is enough)
+            
+            // 3. Calculate the Remainder (Days, Hours, Mins, Secs)
+            // Create a temp date that represents "Now + The Calculated Months"
+            // We set the date to specific components to avoid overflow issues
+            let dateWithMonthsAdded = new Date(now);
+            dateWithMonthsAdded.setMonth(now.getMonth() + totalMonths);
+            
+            // However, adding months in JS is tricky (Jan 31 + 1 month -> March 3 or Feb 28).
+            // A safer way to get the "remainder" time is:
+            // Target - (Now + Months). But since (Now+Months) varies, let's reverse it:
+            // We find the date exactly 'totalMonths' before the target? No.
+            
+            // Simpler Approach for Remainder: 
+            // Create a "milestone" date which is the Target Date MINUS the Days/Hours...
+            // Actually, let's just create a clone of 'Now' and add the months we calculated.
+            let pastMonthMilestone = new Date(now.getFullYear(), now.getMonth() + totalMonths, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+            
+            // Sometimes adding months results in a date shift (e.g. Feb 30 doesn't exist).
+            // To ensure accuracy for the countdown:
+            // Let's set the milestone to the Target Year and Target Month, but keep 'Now's day/time? 
+            // No, the standard way is:
+            // Remainder = Target - (Current Time + X Months)
+            
+            // Let's go with the cleanest visual logic:
+            // Create a date object for the "Start of the partial month"
+            // This is: Target Year, Target Month - 1 (if current day > target day) or Target Month
+            // It gets complex. Here is the robust method:
+
+            // ROBUST METHOD:
+            // 1. Calculate months as integers (as done above).
+            // 2. Create a "reference date" by adding those months to "now".
+            let referenceDate = new Date(now);
+            referenceDate.setMonth(now.getMonth() + totalMonths);
+            
+            // If the day drifted (e.g. Jan 31 -> Feb 28), reset to ensure we don't overcount
+            if (now.getDate() !== referenceDate.getDate() && referenceDate.getDate() < now.getDate()) {
+                 // JS auto-corrected the date, which is fine, we use the timestamp diff
+            }
+
+            // 3. The remaining time is Target - ReferenceDate
+            let distance = targetDate - referenceDate;
+            
+            // If distance is negative (due to day-of-month lengths), recalculate
+            if (distance < 0) {
+                 totalMonths--;
+                 referenceDate = new Date(now);
+                 referenceDate.setMonth(now.getMonth() + totalMonths);
+                 distance = targetDate - referenceDate;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Display
+            document.getElementById("months").innerText = totalMonths;
+            document.getElementById("days").innerText = days;
+            document.getElementById("hours").innerText = padZero(hours);
+            document.getElementById("minutes").innerText = padZero(minutes);
+            document.getElementById("seconds").innerText = padZero(seconds);
+
+        }, 1000);
+
+        function padZero(num) {
+            return num < 10 ? `0${num}` : num;
+        }
+
+        // Particle System
+        function createParticles() {
+            const particleContainer = document.getElementById('particles');
+            const particleCount = 20;
+            for (let i = 0; i < particleCount; i++) {
+                let pixel = document.createElement('div');
+                pixel.classList.add('pixel-particle');
+                pixel.style.left = Math.random() * 100 + 'vw';
+                pixel.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                pixel.style.animationDelay = Math.random() * 5 + 's';
+                particleContainer.appendChild(pixel);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+</html>
